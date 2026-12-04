@@ -35,9 +35,9 @@ const shiftDay = (iso: string, days: number) => {
 
 /**
  * Holiday Process / Entry — legacy Smart Eye FrmHolidayProcess. Pick a wages
- * fortnight; its holidays are listed with the attendance date that decides
- * eligibility (8+ duty hours that day earns 8 holiday hours). Process makes
- * the eligible employees; Employees opens the list for manual add / edit.
+ * fortnight; its holidays are listed with the previous / next attendance
+ * dates that decide eligibility (SP_HolidayProcessing: 8+ duty hours on both
+ * earns 8 holiday hours). Process makes the eligible employees; Employees opens the list for manual add / edit.
  */
 export default function HolidayProcessEntryPage() {
   const { selectedCompany, selectedBranches } = useSidebarContext();
@@ -47,11 +47,16 @@ export default function HolidayProcessEntryPage() {
   const [setup, setSetup] = useState<HolidaySetup>({ periods: [], employees: [] });
   const [periodId, setPeriodId] = useState("");
   const [holidays, setHolidays] = useState<PeriodHoliday[]>([]);
-  // attendance date per holiday_id, editable before Process
+  // previous / next attendance date (legacy PDate / NDate) per holiday_id, editable before Process
   const [attDates, setAttDates] = useState<Record<number, string>>({});
+  const [nextDates, setNextDates] = useState<Record<number, string>>({});
   const [loading, setLoading] = useState(false);
   const [processing, setProcessing] = useState<number | null>(null);
   const [openHoliday, setOpenHoliday] = useState<PeriodHoliday | null>(null);
+  // the branch comes from the browser (sidebar storage): decide the "select a branch" hint after
+  // mount only, else the server HTML (no branch) and the client HTML differ — hydration error
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: "success" | "error" }>({
     open: false,
     message: "",
@@ -92,7 +97,12 @@ export default function HolidayProcessEntryPage() {
       return;
     }
     setHolidays(data.data);
-    setAttDates(Object.fromEntries(data.data.map((h) => [h.holiday_id, h.attendance_date ?? ""])));
+    // keep dates the user already picked (reload after Process); else the suggested date —
+    // legacy operators pass the same date as PDate and NDate
+    const withDefaults = (picked: Record<number, string>) =>
+      Object.fromEntries(data.data.map((h) => [h.holiday_id, picked[h.holiday_id] || (h.attendance_date ?? "")]));
+    setAttDates(withDefaults);
+    setNextDates(withDefaults);
   }, [branchId, periodId]);
 
   useEffect(() => {
@@ -102,18 +112,24 @@ export default function HolidayProcessEntryPage() {
   const process = async (h: PeriodHoliday) => {
     if (branchId == null) return;
     setProcessing(h.holiday_id);
-    const { data, error } = await fetchWithCookie<{ data: { attendance_date: string; eligible: number } }>(
-      apiRoutesPortalMasters.HOLIDAY_PROCESS,
-      "POST",
-      { branch_id: branchId, holiday_id: h.holiday_id, attendance_date: attDates[h.holiday_id] || null },
-    );
+    const { data, error } = await fetchWithCookie<{
+      data: { attendance_date: string; next_date: string; eligible: number };
+    }>(apiRoutesPortalMasters.HOLIDAY_PROCESS, "POST", {
+      branch_id: branchId,
+      holiday_id: h.holiday_id,
+      period_id: periodId,
+      attendance_date: attDates[h.holiday_id] || null,
+      next_date: nextDates[h.holiday_id] || attDates[h.holiday_id] || null,
+    });
     setProcessing(null);
     if (error || !data) {
       notify(error || "Process failed", "error");
       return;
     }
     notify(
-      `${fmtDate(h.holiday_date)} processed: ${data.data.eligible} employees eligible (attendance of ${fmtDate(data.data.attendance_date)})`,
+      `${fmtDate(h.holiday_date)} processed: ${data.data.eligible} employees eligible (8+ duty hours on ${fmtDate(data.data.attendance_date)}${
+        data.data.next_date !== data.data.attendance_date ? ` and ${fmtDate(data.data.next_date)}` : ""
+      })`,
       "success",
     );
     void loadHolidays();
@@ -122,7 +138,7 @@ export default function HolidayProcessEntryPage() {
   return (
     <Box className="p-4 flex flex-col gap-4">
       <Typography variant="h5">Holiday Process / Entry</Typography>
-      {branchId == null && <Alert severity="info">Select a branch in the sidebar.</Alert>}
+      {mounted && branchId == null && <Alert severity="info">Select a branch in the sidebar.</Alert>}
 
       <Autocomplete
         autoHighlight
@@ -149,7 +165,8 @@ export default function HolidayProcessEntryPage() {
                 <TableRow>
                   <TableCell>Holiday Date</TableCell>
                   <TableCell>Event</TableCell>
-                  <TableCell>Consider Attendance Of</TableCell>
+                  <TableCell>Previous Attendance</TableCell>
+                  <TableCell>Next Attendance</TableCell>
                   <TableCell align="right">Processed</TableCell>
                   <TableCell align="right">Manual</TableCell>
                   <TableCell align="center">Action</TableCell>
@@ -169,9 +186,22 @@ export default function HolidayProcessEntryPage() {
                         inputProps={{
                           max: shiftDay(h.holiday_date, 10),
                           min: shiftDay(h.holiday_date, -10),
-                          "aria-label": `Attendance date for ${h.holiday}`,
+                          "aria-label": `Previous attendance date for ${h.holiday}`,
                         }}
-                        helperText={h.attendance_date ? undefined : "No attendance processed before this holiday"}
+                        helperText={h.attendance_date ? undefined : "No approved attendance before this holiday"}
+                      />
+                    </TableCell>
+                    <TableCell>
+                      <TextField
+                        type="date"
+                        size="small"
+                        value={nextDates[h.holiday_id] ?? ""}
+                        onChange={(e) => setNextDates((prev) => ({ ...prev, [h.holiday_id]: e.target.value }))}
+                        inputProps={{
+                          max: shiftDay(h.holiday_date, 10),
+                          min: shiftDay(h.holiday_date, -10),
+                          "aria-label": `Next attendance date for ${h.holiday}`,
+                        }}
                       />
                     </TableCell>
                     <TableCell align="right">{h.processed}</TableCell>

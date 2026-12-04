@@ -24,7 +24,7 @@ export interface PeriodHoliday {
   processed: number;
   /** Employees keyed by hand (manual = 1). */
   manual: number;
-  /** Suggested "consider attendance of" date; null when no attendance is processed yet. */
+  /** Suggested previous attendance date (legacy PDate); null when no approved attendance yet. */
   attendance_date: string | null;
 }
 
