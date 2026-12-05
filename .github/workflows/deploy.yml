@@ -10,7 +10,7 @@ permissions:
   packages: write
 
 concurrency:
-  group: deploy
+  group: winsome-deploy
   cancel-in-progress: true
 
 jobs:
@@ -34,11 +34,11 @@ jobs:
           context: .
           push: true
           # Frontend and backend share VPS 189.72.144.77 and the external
-          # `nbclerp` docker network, so the backend is reached by container
+          # `winsome` docker network, so the backend is reached by container
           # name on its internal port. Consumed ONLY by next.config.ts
           # rewrites(), server-side inside the frontend container.
           build-args: |
-            NEXT_PUBLIC_BACKENDHOST=http://nbclerp-backend:8000
+            NEXT_PUBLIC_BACKENDHOST=http://winsome-backend:8000
             NEXT_PUBLIC_API_BASE_URL=/api
             USE_NEXT_PROXY=true
           # This label is what links the GHCR package to this repository.
@@ -46,10 +46,10 @@ jobs:
           # GITHUB_TOKEN can push but NOT pull it — the VPS then gets
           # "error from registry: denied" on docker compose pull.
           labels: |
-            org.opencontainers.image.source=https://github.com/tarunsadhukhan/nbclnxtfront
+            org.opencontainers.image.source=https://github.com/sadhukhantks/winsomenxtfront
           tags: |
-            ghcr.io/tarunsadhukhan/nbclerp3ui:latest
-            ghcr.io/tarunsadhukhan/nbclerp3ui:${{ github.sha }}
+            ghcr.io/sadhukhantks/winsome3ui:latest
+            ghcr.io/sadhukhantks/winsome3ui:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -66,7 +66,7 @@ jobs:
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
           source: docker-compose.yml
-          target: /opt/nbjcl/nbclerp3ui
+          target: /opt/winsome/winsome3ui
 
       - name: Pull image and restart container
         uses: appleboy/ssh-action@v1.0.3
@@ -76,7 +76,7 @@ jobs:
           key: ${{ secrets.VPS_SSH_KEY }}
           script: |
             # set -e: without it a failed `docker compose pull` fell through to
-            # `up -d`, which reported "Container nbclerp-frontend Running" for the
+            # `up -d`, which reported "Container winsome-frontend Running" for the
             # OLD image — the deploy silently no-op'd and only died on the prune.
             set -e
             # Frontend and backend share VPS 189.72.144.77, and both deploys end
@@ -84,10 +84,10 @@ jobs:
             # per-repo, so the other repo's prune can delete layers while THIS
             # job extracts them ("link <a> <b>: no such file or directory").
             # One lock file shared by both repos serialises them on the host.
-            exec 9>/tmp/nbclerp-deploy.lock
+            exec 9>/tmp/winsome-deploy.lock
             flock -w 900 9
-            cd /opt/nbjcl/nbclerp3ui
-            docker network inspect nbclerp >/dev/null 2>&1 || docker network create nbclerp
+            cd /opt/winsome/winsome3ui
+            docker network inspect winsome >/dev/null 2>&1 || docker network create winsome
             echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
             docker compose pull
             docker compose up -d
