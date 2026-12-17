@@ -1013,6 +1013,41 @@ const apiRoutesPortalMasters = {
     // Doc routes take a kind prefix: /{stl|calc}/list, /{kind}/doc/{docEntry}, /{kind}/new/{ecode}, ...
     WINSOME_GRAT: `${API_URL}/winsomeGratuity`,
 
+    // Winsome "Winsome Entries" menu — Wages Adjustment (legacy FrmMAdj_ANG on mirrored PayM_Adjustment)
+    WINSOME_WAGES_ADJ_SETUP: `${API_URL}/winsomeEntries/wages_adj_setup`,
+    WINSOME_WAGES_ADJ_LIST: `${API_URL}/winsomeEntries/wages_adj_list`,
+    WINSOME_WAGES_ADJ_DOC: `${API_URL}/winsomeEntries/wages_adj_doc`,
+    WINSOME_WAGES_ADJ_SAVE: `${API_URL}/winsomeEntries/wages_adj_save`,
+    WINSOME_WAGES_ADJ_DELETE: `${API_URL}/winsomeEntries/wages_adj_delete`,
+
+    // Winsome Entries — Layoff Entry (legacy FrmLayOff on mirrored Atten_LayOff)
+    WINSOME_LAYOFF_SETUP: `${API_URL}/winsomeEntries/layoff_setup`,
+    WINSOME_LAYOFF_LIST: `${API_URL}/winsomeEntries/layoff_list`,
+    WINSOME_LAYOFF_DOC: `${API_URL}/winsomeEntries/layoff_doc`,
+    WINSOME_LAYOFF_FILL: `${API_URL}/winsomeEntries/layoff_fill`,
+    WINSOME_LAYOFF_SAVE: `${API_URL}/winsomeEntries/layoff_save`,
+    WINSOME_LAYOFF_DELETE: `${API_URL}/winsomeEntries/layoff_delete`,
+
+    // Winsome Entries — PL / CL (legacy FrmLeaveCLPL_WIL on mirrored PayJOLeave)
+    WINSOME_PLCL_SETUP: `${API_URL}/winsomeEntries/plcl_setup`,
+    WINSOME_PLCL_WORKERS: `${API_URL}/winsomeEntries/plcl_workers`,
+    WINSOME_PLCL_LIST: `${API_URL}/winsomeEntries/plcl_list`,
+    WINSOME_PLCL_DOC: `${API_URL}/winsomeEntries/plcl_doc`,
+    WINSOME_PLCL_SAVE: `${API_URL}/winsomeEntries/plcl_save`,
+    WINSOME_PLCL_DELETE: `${API_URL}/winsomeEntries/plcl_delete`,
+
+    // Winsome STAFF menu — Salary Rate Setup (legacy FrmPayOSAL_WIL) and Staff Attendance (FrmPayMAtten_WIL);
+    // the pages append list / doc / save / delete
+    WINSOME_STAFF_SETUP: `${API_URL}/winsomeStaff/staff_setup`,
+    WINSOME_STAFF_RATE: `${API_URL}/winsomeStaff/rate`,
+    WINSOME_STAFF_ATTN: `${API_URL}/winsomeStaff/attn`,
+
+    // Winsome PROVIDENT FUND menu — PF Settlement, its Payment (legacy FrmPFSettlement_WIL, _Payment) and PF Data
+    // Posting (FrmPFTranInsert_WIL); the pages append setup / employees / list / doc / calc / save / pay
+    WINSOME_PF_SETTLE: `${API_URL}/winsomePf/settle`,
+    WINSOME_PF_POST_STATUS: `${API_URL}/winsomePf/post_status`,
+    WINSOME_PF_POST: `${API_URL}/winsomePf/post_data`,
+
     // HRMS Bio Attendance (employee↔device mapping + bio data process)
     BIO_EMP_LINK_SETUP: `${API_URL}/hrmsMasters/bio_emp_link_setup`,
     BIO_EMP_LINK_TABLE: `${API_URL}/hrmsMasters/get_bio_emp_link_table`,
