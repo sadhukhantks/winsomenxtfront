@@ -166,7 +166,7 @@ function CreateAttendanceContent() {
   const disabled = isView || !canEdit;
 
   // Leave conflict (vw_leave_dates): unpaid leave blocks the save entirely;
-  // paid leave (payable='Y') permits only Cash / OT, not Regular.
+  // paid leave (payable='Y') permits only Voucher / OT, not Regular.
   const leaveBlocked = Boolean(
     leaveStatus?.on_leave && leaveStatus.payable !== "Y",
   );
@@ -234,7 +234,7 @@ function CreateAttendanceContent() {
     }
     if (leavePaidOnly && parsed.data.attendance_type === "R") {
       showSnack(
-        "Employee is on paid leave — only Cash or Over Time is allowed, not Regular",
+        "Employee is on paid leave — only Voucher or Over Time is allowed, not Regular",
         "error",
       );
       return;
@@ -339,7 +339,7 @@ function CreateAttendanceContent() {
         </Alert>
       ) : leavePaidOnly ? (
         <Alert severity="warning">
-          Employee is on paid leave on this date — only Cash or Over Time
+          Employee is on paid leave on this date — only Voucher or Over Time
           attendance is allowed, not Regular.
         </Alert>
       ) : null}

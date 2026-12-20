@@ -76,7 +76,7 @@ describe("attTypeLabel", () => {
   it("maps known codes", () => {
     expect(ATT_TYPE_LABELS.R).toBe("Regular");
     expect(attTypeLabel("O")).toBe("OT");
-    expect(attTypeLabel("C")).toBe("Cash");
+    expect(attTypeLabel("C")).toBe("Voucher");
   });
 
   it("passes unknown codes through unchanged", () => {

@@ -12,7 +12,7 @@ import type {
 export const ATT_TYPE_LABELS: Readonly<Record<string, string>> = Object.freeze({
   R: "Regular",
   O: "OT",
-  C: "Cash",
+  C: "Voucher",
 });
 
 export const attTypeLabel = (code: string): string =>

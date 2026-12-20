@@ -18,7 +18,7 @@ export interface AttendanceReportRow {
   exit_time: string;
   /** attendance_source: "Face" | "Manual" */
   status: string;
-  /** "R" (Regular) | "O" (OT) | "C" (Cash) */
+  /** "R" (Regular) | "O" (OT) | "C" (Voucher) */
   att_type: string;
   shift_hours: number;
   working_hours: number;
@@ -47,7 +47,7 @@ export interface ChecklistGridRow {
   name: string;
   department: string;
   designation: string;
-  /** Readable label: Regular / OT / Cash */
+  /** Readable label: Regular / OT / Voucher */
   attType: string;
   /** attendance_source as stored: F / M / P */
   source: string;
